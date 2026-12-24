@@ -1,0 +1,113 @@
+{
+  "rows": [
+    {
+      "reference": "44774210ERASMUSECHECharter1645574400000",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/ERASMUS-EDU-2022-ECHE-CERT-FP",
+      "metadata": {
+        "type": [
+          "1"
+        ],
+        "identifier": [
+          "ERASMUS-EDU-2022-ECHE-CERT-FP"
+        ],
+        "callccm2Id": [
+          "44774225"
+        ],
+        "callIdentifier": [
+          "ERASMUS-EDU-2022-ECHE-CERT"
+        ],
+        "title": [
+          "Erasmus Charter for Higher Education"
+        ],
+        "callTitle": [
+          "Erasmus Charter for Higher Education 2022"
+        ],
+        "frameworkProgramme": [
+          "43353764"
+        ],
+        "typesOfAction": [
+          "ERASMUS ECHE Charter"
+        ],
+        "keywords": [
+          "ERASMUS-EDU-2022-ECHE-CERT-FP",
+          "ERASMUS-EDU-2022-ECHE-CERT"
+        ],
+        "status": [
+          "31094502"
+        ],
+        "startDate": [
+          "2022-02-23T00:00:00.000+0000"
+        ],
+        "deadlineDate": [
+          "2022-05-03T00:00:00.000+0000",
+          "2023-01-26T00:00:00.000+0000",
+          "2024-01-25T00:00:00.000+0000",
+          "2025-01-28T00:00:00.000+0000",
+          "2026-03-24T00:00:00.000+0000"
+        ],
+        "deadlineModel": [
+          "multiple cut-off"
+        ],
+        "esDA_IngestDate": [
+          "2026-10-06T11:37:47.169+0200"
+        ],
+        "url": [
+          "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/ERASMUS-EDU-2022-ECHE-CERT-FP"
+        ]
+      }
+    },
+    {
+      "reference": "44774210ERASMUSECHECharter1645574400000",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/ERASMUS-EDU-2022-ECHE-CERT-FP.json",
+      "metadata": {
+        "type": [
+          "1"
+        ],
+        "identifier": [
+          "ERASMUS-EDU-2022-ECHE-CERT-FP"
+        ],
+        "callccm2Id": [
+          "44774222"
+        ],
+        "callIdentifier": [
+          "ERASMUS-EDU-2022-ECHE-CERT"
+        ],
+        "title": [
+          "Erasmus Charter for Higher Education"
+        ],
+        "frameworkProgramme": [
+          "43353764"
+        ],
+        "typesOfAction": [
+          "ERASMUS ECHE Charter"
+        ],
+        "keywords": [
+          "[\"Charte\",\"Erasmus Charter\",\"ECHE\",\"Carta Erasmus\",\"Certification\",\"Accreditation\"]"
+        ],
+        "status": [
+          "31094502"
+        ],
+        "startDate": [
+          "2022-02-23T00:00:00.000+0000"
+        ],
+        "deadlineDate": [
+          "2022-05-03T17:00:00.000+0000",
+          "2023-01-26T17:00:00.000+0000",
+          "2024-01-25T17:00:00.000+0000",
+          "2025-01-28T17:00:00.000+0000",
+          "2026-01-27T17:00:00.000+0000",
+          "2027-01-26T17:00:00.000+0000"
+        ],
+        "deadlineModel": [
+          "multiple cut-off"
+        ],
+        "esDA_IngestDate": [
+          "2022-11-18T10:04:37.321+0100"
+        ],
+        "url": [
+          "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/ERASMUS-EDU-2022-ECHE-CERT-FP.json"
+        ]
+      }
+    }
+  ]
+}

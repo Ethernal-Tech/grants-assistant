@@ -1,0 +1,47 @@
+{
+  "row": {
+    "reference": "167264PROSPECTSEN",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/167264EN",
+    "metadata": {
+      "type": [
+        "2"
+      ],
+      "identifier": [
+        "EuropeAid/167264/DD/ACT/Multi"
+      ],
+      "callIdentifier": [
+        "167264"
+      ],
+      "title": [
+        "Strengthening the Institutional Capacity of the National Statistics System of the Republic of Belarus"
+      ],
+      "caName": [
+        "true"
+      ],
+      "frameworkProgramme": [
+        "111111"
+      ],
+      "status": [
+        "31094502"
+      ],
+      "startDate": [
+        "2019-11-19T16:00:30.000+0000"
+      ],
+      "esDA_IngestDate": [
+        "2023-03-13T17:45:24.142+0100"
+      ],
+      "budget": [
+        "1300000"
+      ],
+      "currency": [
+        "EUR"
+      ],
+      "publicationDocuments": [
+        "[{\"nameDoc\":\"letter to NCP\",\"docUrl\":\"https://webgate.ec.europa.eu/prospect/internal/noauth/externalDocumentDownload.htm?id=976669&lang=EN\"},{\"nameDoc\":\"Annex C9\",\"docUrl\":\"https://webgate.ec.europa.eu/prospect/internal/noauth/externalDocumentDownload.htm?id=976667&lang=EN\"},{\"nameDoc\":\"Logframe\",\"docUrl\":\"https://webgate.ec.europa.eu/prospect/internal/noauth/externalDocumentDownload.htm?id=976659&lang=EN\"},{\"nameDoc\":\"Twinning fiche\",\"docUrl\":\"https://webgate.ec.europa.eu/prospect/internal/noauth/externalDocumentDownload.htm?id=976658&lang=EN\"}]"
+      ],
+      "url": [
+        "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/167264EN"
+      ]
+    }
+  }
+}

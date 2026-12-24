@@ -1,0 +1,103 @@
+{
+  "row": {
+    "reference": "50140817TOPICSen",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage",
+    "metadata": {
+      "type": [
+        "1"
+      ],
+      "identifier": [
+        "HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage"
+      ],
+      "callccm2Id": [
+        "50140927"
+      ],
+      "callIdentifier": [
+        "HORIZON-CL2-2027-02-TWO-STAGE"
+      ],
+      "title": [
+        "Open topic on reinvigorating and shielding European democracy"
+      ],
+      "callTitle": [
+        "Culture, Creativity and Inclusive Society - 2027 - Two-stage"
+      ],
+      "frameworkProgramme": [
+        "43108390"
+      ],
+      "typesOfAction": [
+        "HORIZON  Research and Innovation Actions"
+      ],
+      "keywords": [
+        "HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage",
+        "HORIZON-CL2-2027-02-TWO-STAGE",
+        "Demography",
+        "Human sciences, including research and studies"
+      ],
+      "status": [
+        "31094501"
+      ],
+      "startDate": [
+        "2027-03-02T00:00:00.000+0000"
+      ],
+      "deadlineDate": [
+        "2027-05-04T00:00:00.000+0000",
+        "2027-09-30T00:00:00.000+0000"
+      ],
+      "deadlineModel": [
+        "two-stage"
+      ],
+      "esDA_IngestDate": [
+        "2026-10-07T10:58:38.795+0200"
+      ],
+      "url": [
+        "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage"
+      ]
+    }
+  },
+  "detail": {
+    "TopicDetails": {
+      "description": "<p class=\"topicdescriptionkind\">Expected Outcome:</p><p>Projects should contribute to all of the following expected outcomes:</p><ul level=\"0\"><li>",
+      "conditions": "<div class=\"eui-u-mt-l>\"><h4>General conditions</h4><div><h4>1. Admissibility Conditions: Proposal page limit and layout</h4><div class=\"eui-u-mt-s\"><p>",
+      "budgetOverviewJSONItem": {
+        "budgetTopicActionMap": {
+          "113127": [
+            {
+              "action": "HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage - HORIZON-RIA HORIZON  Research and Innovation Actions",
+              "deadlineModel": "two-stage",
+              "budgetYearMap": {
+                "2027": "22000000"
+              },
+              "expectedGrants": 6,
+              "minContribution": 2000000,
+              "maxContribution": 3700000
+            }
+          ],
+          "113126": [
+            {
+              "action": "HORIZON-CL2-2027-02-TRANSFO-09-two-stage - HORIZON-RIA HORIZON  Research and Innovation Actions",
+              "deadlineModel": "two-stage",
+              "budgetYearMap": {
+                "2027": "16000000"
+              },
+              "expectedGrants": 5,
+              "minContribution": 3200000,
+              "maxContribution": 3200000
+            }
+          ],
+          "113128": [
+            {
+              "action": "HORIZON-CL2-2027-02-HERITAGE-09-two-stage - HORIZON-RIA HORIZON  Research and Innovation Actions",
+              "deadlineModel": "two-stage",
+              "budgetYearMap": {
+                "2027": "20000000"
+              },
+              "expectedGrants": 5,
+              "minContribution": 2000000,
+              "maxContribution": 4000000
+            }
+          ]
+        }
+      }
+    }
+  }
+}

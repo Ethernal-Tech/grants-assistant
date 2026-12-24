@@ -1,0 +1,124 @@
+{
+  "rows": [
+    {
+      "reference": "10941COMPETITIVE_CALLen",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46786367",
+      "metadata": {
+        "type": [
+          "8"
+        ],
+        "identifier": [
+          "DIGITAL-ECCC-2024-DEPLOY-NCC-06-MS-COORDINATION"
+        ],
+        "callccm2Id": [
+          "10941"
+        ],
+        "title": [
+          "Deploying The Network of National Coordination Centres with Member States"
+        ],
+        "caName": [
+          "Financial support for start-ups registered in Estonia for developing new cybersecurity tools or services (Cyber Accelerator)"
+        ],
+        "callTitle": [
+          "Financial support for start-ups registered in Estonia for developing new cybersecurity tools or services (Cyber Accelerator)"
+        ],
+        "frameworkProgramme": [
+          "43152860"
+        ],
+        "status": [
+          "31094502"
+        ],
+        "startDate": [
+          "2025-05-12T00:00:00.000+0000"
+        ],
+        "deadlineDate": [
+          "2027-07-02T20:00:00.000+0000"
+        ],
+        "deadlineModel": [
+          "single-stage"
+        ],
+        "esDA_IngestDate": [
+          "2026-05-19T13:58:12.018+0200"
+        ],
+        "budget": [
+          "1080000"
+        ],
+        "description": [
+          "<p>We support the competitiveness of the European cybersecurity sector through research and development activities, thus better protecting Estonian and EU society and the business environment from cyberattacks that cause billions of euros in damage!</p>"
+        ],
+        "furtherInformation": [
+          "<p>Cyber accelerator is a <strong>7-month</strong> accelerator program for companies operating in the cybersecurity field. Each team selected to the accelerator receives a <strong>€60,000</strong> grant to develop their idea.</p><p>"
+        ],
+        "beneficiaryAdministration": [
+          "<p>Application is open for:</p><p>I Cyber accelerator from 12. May until 13. July 2025</p><p>II Cyber Accelerator from 1. May 2026 until 2. July 2026</p><p>III Cyber accelerator from 1. May 2027 until 2. July 2027</p><p>"
+        ],
+        "destinationDetails": [
+          "<p>Application is open for:</p><p>I Cyber accelerator from 12. May until 13. July 2025</p><p>II Cyber Accelerator from 1. May 2026 until 2. July 2026</p><p>III Cyber accelerator from 1. May 2027 until 2. July 2027</p><p>"
+        ],
+        "url": [
+          "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46786367"
+        ]
+      }
+    },
+    {
+      "reference": "17606COMPETITIVE_CALLen",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46786367",
+      "metadata": {
+        "type": [
+          "8"
+        ],
+        "identifier": [
+          "DIGITAL-ECCC-2024-DEPLOY-NCC-06-MS-COORDINATION"
+        ],
+        "callccm2Id": [
+          "17606"
+        ],
+        "title": [
+          "Deploying The Network of National Coordination Centres with Member States"
+        ],
+        "caName": [
+          "NCC-RO Open Call 1 – Financial Support for Initial Cyber Resilience Act Compliance Assessments"
+        ],
+        "callTitle": [
+          "NCC-RO Open Call 1 – Financial Support for Initial Cyber Resilience Act Compliance Assessments"
+        ],
+        "frameworkProgramme": [
+          "43152860"
+        ],
+        "status": [
+          "31094502"
+        ],
+        "startDate": [
+          "2026-11-30T00:00:00.000+0000"
+        ],
+        "deadlineDate": [
+          "2027-02-01T16:00:00.000+0000"
+        ],
+        "deadlineModel": [
+          "single-stage"
+        ],
+        "esDA_IngestDate": [
+          "2026-12-21T10:03:09.793+0100"
+        ],
+        "budget": [
+          "2000000"
+        ],
+        "description": [
+          "<p>"
+        ],
+        "furtherInformation": [
+          "<p>The Applicant Guide, its annexes, and any updates or clarifications regarding NCC-RO Open Call 1 are available on the <a href=\"https://ncc.gov.ro/1/oportunitati-de-finantare/\" rel=\"noopener noreferrer\" target=\"_blank\">NCC-RO website</a>.</p><p>"
+        ],
+        "beneficiaryAdministration": [
+          "<p>The consortium leader must submit a single application on behalf of the consortium using the link provided on the <a href=\"https://ncc.gov.ro/1/oportunitati-de-finantare/\" rel=\"noopener noreferrer\" target=\"_blank\">NCC-RO website</a>"
+        ],
+        "destinationDetails": [
+          "<p>The consortium leader must submit a single application on behalf of the consortium using the link provided on the <a href=\"https://ncc.gov.ro/1/oportunitati-de-finantare/\" rel=\"noopener noreferrer\" target=\"_blank\">NCC-RO website</a>"
+        ],
+        "url": [
+          "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46786367"
+        ]
+      }
+    }
+  ]
+}
