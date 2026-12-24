@@ -60,6 +60,11 @@ export interface PortalResult {
   seenIds: string[];
   /** Every search row arrived */
   complete: boolean;
+  /**
+   * The search did not answer, so only topics were read, from the portal's file of this date and
+   * time. `null` when the search answered.
+   */
+  topicsFrom: string | null;
   /** Rows without a usable id */
   unreadable: number;
   failedDetails: number;

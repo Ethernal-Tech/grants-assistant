@@ -43,6 +43,35 @@ export const rowSchema = z.object({
   }),
 });
 
+/** The portal's file with all of its calls. Only what a search row says too. */
+export const fileSchema = z.object({
+  fundingData: z.object({ GrantTenderObj: z.array(z.unknown()) }),
+});
+
+/** Tells the calls for grants from the tenders and from the closed ones. */
+export const fileKindSchema = z.object({
+  type: z.number(),
+  status: z.object({ id: z.number() }),
+});
+
+const label = z.object({ description: z.string() });
+
+/** Milliseconds, in the range that a date can have. */
+const time = z.number().min(-8.64e15).max(8.64e15);
+
+export const fileCallSchema = z.object({
+  identifier: z.string(),
+  title: z.string(),
+  callIdentifier: z.string().nullish(),
+  callTitle: z.string().nullish(),
+  frameworkProgramme: z.object({ id: z.number() }).nullish(),
+  topicActions: z.array(label).nullish(),
+  keywords: z.array(z.string()).nullish(),
+  status: z.object({ id: z.number() }),
+  plannedOpeningDateLong: time.nullish(),
+  deadlineDatesLong: z.array(time).nullish(),
+});
+
 export const documentsSchema = z.array(z.object({ nameDoc: z.string().nullish(), docUrl: z.string() }));
 
 const amount = z.coerce.number().nullish();

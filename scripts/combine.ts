@@ -1,5 +1,6 @@
 // Decides what a refresh may change. What could not be read stays as it was.
 import { withoutRepeats } from "../src/lib/eit/repeats";
+import type { GrantList } from "../src/lib/data";
 import { isLive } from "../src/lib/grants/live";
 import type { EitResult, Grant, PortalResult } from "../src/lib/grants/types";
 
@@ -27,6 +28,16 @@ function doubts({ complete, grants, seenIds, failedDetails }: PortalResult, befo
   return found;
 }
 
+/** How old the portal's grants are when its search did not answer. */
+export function searchDown(
+  { topicsFrom }: PortalResult,
+  last: Pick<GrantList, "refreshedAt" | "searchDown"> | null,
+): GrantList["searchDown"] {
+  if (!topicsFrom) return undefined;
+  if (!last) throw new Error("The search does not answer, and there are no earlier grants to add to.");
+  return { topicsFrom, othersFrom: last.searchDown?.othersFrom ?? last.refreshedAt };
+}
+
 /** Throws when the portal's answer is not good enough to replace the last one. */
 export function combine(
   portal: PortalResult,
@@ -37,16 +48,21 @@ export function combine(
 ): { grants: Grant[]; kept: number; missedEit: boolean } {
   const before = last.filter((grant) => isLive(grant, now));
   const portalBefore = before.filter(({ kind }) => kind !== "eit");
-  const reasons = doubts(portal, portalBefore);
+  // Without the search nobody was asked about the other kinds, so they stay as they were.
+  const [asked, notAsked] = [true, false].map((isAsked) =>
+    portalBefore.filter(({ kind }) => (kind === "topic" || !portal.topicsFrom) === isAsked),
+  ) as [Grant[], Grant[]];
+  const reasons = doubts(portal, asked);
   if (reasons.length > 0) throw new Error(`The portal's answer cannot be used: ${reasons.join("; ")}`);
 
   const read = new Set(portal.grants.map(({ id }) => id));
   const listed = new Set(portal.seenIds);
-  const keptPortal = portalBefore.filter(
-    // An unreadable row can be any grant, which would then look withdrawn.
-    ({ id }) => !read.has(id) && (listed.has(id) || portal.unreadable > 0),
+  const keptPortal = asked.filter(
+    // An unreadable row can be any grant, which would then look withdrawn. So would a call that is
+    // newer than the file.
+    ({ id }) => !read.has(id) && (listed.has(id) || portal.unreadable > 0 || portal.topicsFrom !== null),
   );
-  const fromPortal = [...portal.grants, ...keptPortal];
+  const fromPortal = [...portal.grants, ...keptPortal, ...notAsked];
 
   const eitBefore = before.filter(({ kind }) => kind === "eit");
   // A shortened list looks as if the other calls were withdrawn.

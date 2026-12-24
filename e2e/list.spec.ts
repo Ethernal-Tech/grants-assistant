@@ -244,6 +244,15 @@ test("old data and a missing source are announced", async ({ page, app }) => {
   app.list.missedEit = true;
   await page.goto("./");
   await expect(page.getByText(/could not read the EIT website/)).toBeVisible();
+  app.list.searchDown = {
+    topicsFrom: "2026-12-26T12:00:00Z",
+    othersFrom: "2026-12-23T12:00:00Z",
+  };
+  await page.reload();
+  const missed = page.getByText("The search of the EU portal did not answer");
+  await expect(missed).toContainText("EU calls is from 26 December 2026");
+  await expect(missed).toContainText("outside the EU are from 23 December 2026");
+  await expect(missed).toContainText("could not read the EIT website");
   app.list.refreshedAt = new Date(Date.now() - 73 * 3_600_000).toISOString();
   await page.reload();
   await expect(page.getByText(/may be out of date/)).toBeVisible();

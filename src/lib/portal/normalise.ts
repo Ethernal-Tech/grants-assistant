@@ -1,6 +1,14 @@
 import type { Grant, GrantDocument, GrantKind, PortalStatus } from "../grants/types";
 import { cleanHtml } from "./html";
-import { detailSchema, documentsSchema, identitySchema, rowSchema } from "./schema";
+import {
+  detailSchema,
+  documentsSchema,
+  fileCallSchema,
+  fileKindSchema,
+  fileSchema,
+  identitySchema,
+  rowSchema,
+} from "./schema";
 
 const KINDS: Record<string, Exclude<GrantKind, "eit">> = { "1": "topic", "2": "external", "8": "cascade" };
 const STATUSES: Record<string, PortalStatus> = {
@@ -126,6 +134,7 @@ function withDetail(grant: Grant, response: unknown): Grant {
   return {
     ...grant,
     continuous: grant.continuous || entries.some((e) => e.deadlineModel === "continuous"),
+    twoStage: grant.twoStage || entries.some((e) => e.deadlineModel === "two-stage"),
     budgetEur: sum(entries.flatMap((e) => Object.values(e.budgetYearMap ?? {}))),
     minContributionEur: min.length ? Math.min(...min) : null,
     maxContributionEur: max.length ? Math.max(...max) : null,
@@ -133,6 +142,40 @@ function withDetail(grant: Grant, response: unknown): Grant {
     descriptionHtml: cleanHtml(detail.description ?? ""),
     conditionsHtml: cleanHtml(detail.conditions ?? ""),
   };
+}
+
+/** A call of the portal's file, written as a row of its search. */
+function rowOfCall(call: unknown): unknown {
+  const parsed = fileCallSchema.safeParse(call);
+  // Counted as unreadable, like a search row without an id.
+  if (!parsed.success) return null;
+  const { data } = parsed;
+  const dates = (times: number[]) => times.map((time) => new Date(time).toISOString());
+  const present = (...texts: (string | null | undefined)[]) => texts.filter((text) => text != null);
+  return {
+    reference: data.identifier,
+    metadata: {
+      type: ["1"],
+      identifier: [data.identifier],
+      title: [data.title],
+      callTitle: present(data.callTitle),
+      frameworkProgramme: data.frameworkProgramme ? [String(data.frameworkProgramme.id)] : [],
+      typesOfAction: (data.topicActions ?? []).map(({ description }) => description),
+      keywords: present(data.identifier, data.callIdentifier, ...(data.keywords ?? [])),
+      status: [String(data.status.id)],
+      startDate: dates(data.plannedOpeningDateLong ? [data.plannedOpeningDateLong] : []),
+      deadlineDate: dates(data.deadlineDatesLong ?? []),
+    },
+  };
+}
+
+/** The open and coming topics of the portal's file, as rows of its search. */
+export function rowsOfFile(file: unknown): unknown[] {
+  return fileSchema.parse(file).fundingData.GrantTenderObj.flatMap((call) => {
+    const { data } = fileKindSchema.safeParse(call);
+    const status = STATUSES[data?.status.id ?? ""];
+    return data?.type === 1 && status && status !== "closed" ? [rowOfCall(call)] : [];
+  });
 }
 
 export function normalise(row: unknown, detail?: unknown): Grant {

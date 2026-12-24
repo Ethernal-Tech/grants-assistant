@@ -1,11 +1,14 @@
 import { z } from "zod";
 import type { Grant, PortalResult } from "../grants/types";
-import { identify, normalise, type Identity } from "./normalise";
+import { identify, normalise, rowsOfFile, type Identity } from "./normalise";
 import { identitySchema, searchPageSchema } from "./schema";
 
 const SEARCH = "https://api.tech.ec.europa.eu/search-api/prod/rest/search?apiKey=SEDIA&text=***&pageSize=100";
 const DETAILS = "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/";
-const PAGE_SIZE = 100;
+/** Every call the portal ever had, more than 100 MB. Read only when the search does not answer. */
+const FILE = "https://ec.europa.eu/info/funding-tenders/opportunities/data/referenceData/grantsTenders.json";
+const FILE_DAYS = 7;
+const FILE_MS = 4 * 60_000;
 const STATUSES = ["31094501", "31094502"];
 // Sorting by deadline repeats some rows and omits others, so each query sorts by a key unique to it.
 const QUERIES = [
@@ -29,7 +32,11 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
   const stopAt = Date.now() + TOTAL_MS;
   const errors: string[] = [];
 
-  async function getJson(url: string, init?: () => RequestInit): Promise<unknown> {
+  async function ask<T>(
+    url: string,
+    read: (response: Response) => Promise<T>,
+    { init, ms = REQUEST_MS }: { init?: () => RequestInit; ms?: number } = {},
+  ): Promise<T> {
     for (let attempt = 1; ; attempt++) {
       const left = stopAt - Date.now();
       if (left <= 0) throw new Error("the 15 minute limit was reached");
@@ -37,12 +44,12 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       const controller = new AbortController();
       const timer = setTimeout(
         () => controller.abort(new Error("the request timed out")),
-        Math.min(REQUEST_MS, left),
+        Math.min(ms, left),
       );
       try {
         const response = await fetchFn(url, { ...init?.(), signal: controller.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return await response.json();
+        return await read(response);
       } catch (error) {
         if (attempt === ATTEMPTS) throw error;
         await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
@@ -51,6 +58,9 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       }
     }
   }
+
+  const getJson = (url: string, options?: { init?: () => RequestInit; ms?: number }) =>
+    ask<unknown>(url, (response) => response.json(), options);
 
   function searchRequest({ types, sort }: (typeof QUERIES)[number]): RequestInit {
     const body = new FormData();
@@ -75,7 +85,7 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
     for (let page = 1; ; page++) {
       try {
         const data = searchPageSchema.parse(
-          await getJson(`${SEARCH}&pageNumber=${page}`, () => searchRequest(query)),
+          await getJson(`${SEARCH}&pageNumber=${page}`, { init: () => searchRequest(query) }),
         );
         if (total !== undefined && data.totalResults !== total) shifted = true;
         total = data.totalResults;
@@ -87,7 +97,8 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
         if (data.results.length === 0 || rows.length >= total) break;
       } catch (error) {
         errors.push(`${query.name} search, page ${page}: ${reason(error)}`);
-        if (total === undefined || page * PAGE_SIZE >= total) break;
+        // One missing page makes the whole answer unusable.
+        break;
       }
     }
     const arrived = total !== undefined && distinct.size >= total;
@@ -95,16 +106,46 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       errors.push(`${query.name} search: ${distinct.size} of ${total} rows arrived`);
     }
     if (shifted) errors.push(`${query.name} search: the total changed between pages`);
-    const complete = arrived && !shifted;
-    return { rows, complete };
+    return { rows, complete: arrived && !shifted };
   }
 
-  const results = [];
-  for (const query of QUERIES) results.push(await search(query));
+  /** The topics that are open or coming, as rows of the search. */
+  async function topicsOfFile(): Promise<{ rows: unknown[]; changed: string } | null> {
+    try {
+      // The portal tells the date only when it is asked for nothing else.
+      const header = await ask(FILE, async ({ headers }) => headers.get("last-modified"), {
+        init: () => ({ method: "HEAD" }),
+      });
+      const changed = Date.parse(header ?? "");
+      if (!(changed > Date.now() - FILE_DAYS * 86_400_000)) {
+        throw new Error(`it is too old (${header ?? "no date"})`);
+      }
+      const rows = rowsOfFile(await getJson(FILE, { ms: FILE_MS }));
+      return { rows, changed: new Date(changed).toISOString() };
+    } catch (error) {
+      errors.push(`file of the portal: ${reason(error)}`);
+      return null;
+    }
+  }
+
+  let rows: unknown[] = [];
+  let complete = true;
+  for (const query of QUERIES) {
+    const result = await search(query);
+    rows.push(...result.rows);
+    complete = result.complete;
+    // One missing list makes the whole answer unusable.
+    if (!complete) break;
+  }
+  const fromFile = complete ? null : await topicsOfFile();
+  if (fromFile) {
+    rows = fromFile.rows;
+    complete = true;
+  }
 
   let unreadable = 0;
   const newest = new Map<string, Identity & { row: unknown }>();
-  for (const row of results.flatMap((result) => result.rows)) {
+  for (const row of rows) {
     const identity = identify(row);
     if (!identity) {
       unreadable++;
@@ -158,7 +199,8 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
   return {
     grants,
     seenIds,
-    complete: Date.now() < stopAt && results.every((result) => result.complete),
+    complete: Date.now() < stopAt && complete,
+    topicsFrom: fromFile?.changed ?? null,
     unreadable,
     failedDetails,
     errors,

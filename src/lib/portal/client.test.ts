@@ -21,10 +21,20 @@ interface Portal {
   totalTopics?: number;
   /** `topics:2` fails the second topic page; an identifier fails that detail */
   failing?: string[];
+  /** The calls of the portal's file, which is broken without them */
+  file?: unknown[];
+  fileChanged?: string | null;
 }
 
-/** Stands in for both portal endpoints. */
-function portal({ topics = [[]], cascades = [[]], totalTopics, failing = [] }: Portal) {
+/** Stands in for the endpoints of the portal. */
+function portal({
+  topics = [[]],
+  cascades = [[]],
+  totalTopics,
+  failing = [],
+  file,
+  fileChanged = "Mon, 21 Dec 2026 15:29:53 GMT",
+}: Portal) {
   return vi.fn<typeof fetch>(async (input, init) => {
     const url = new URL(String(input));
     if (url.pathname.includes("topicDetails")) {
@@ -32,6 +42,13 @@ function portal({ topics = [[]], cascades = [[]], totalTopics, failing = [] }: P
       if (failing.includes(name)) return new Response("broken", { status: 500 });
       const saved = [topic, twoStage].find((t) => t.row.metadata.identifier[0]!.toLowerCase() === name);
       return Response.json(saved?.detail ?? { TopicDetails: {} });
+    }
+    if (url.pathname.endsWith("/grantsTenders.json")) {
+      if (!file) return new Response("broken", { status: 500 });
+      // As the real one: the date only without the content.
+      return init?.method === "HEAD"
+        ? new Response(null, { headers: fileChanged ? { "last-modified": fileChanged } : {} })
+        : Response.json({ fundingData: { GrantTenderObj: file } });
     }
     const query = await ((init!.body as FormData).get("query") as Blob).text();
     const isCascade = query.includes('"8"');
@@ -80,9 +97,81 @@ test("a failed page is incomplete", async () => {
 
   expect(result.complete).toBe(false);
   expect(result.errors).toContainEqual(expect.stringContaining("page 2: HTTP 500"));
-  expect(result.seenIds).toHaveLength(3);
+  expect(result.seenIds).toHaveLength(1);
   const attempts = fetchFn.mock.calls.filter(([url]) => String(url).includes("pageNumber=2"));
   expect(attempts).toHaveLength(3);
+});
+
+/** A call as the portal's file has it. */
+const call = {
+  type: 1,
+  identifier: "HORIZON-CL2-2027-02-DEMOCRACY-09-two-stage",
+  title: "Open topic on reinvigorating and shielding European democracy",
+  callIdentifier: "HORIZON-CL2-2027-02-TWO-STAGE",
+  callTitle: "Culture, Creativity and Inclusive Society - 2027 - Two-stage",
+  frameworkProgramme: { id: 43108390, abbreviation: "HORIZON" },
+  topicActions: [{ id: 15850, description: "HORIZON  Research and Innovation Actions" }],
+  keywords: ["Demography", "Human sciences, including research and studies"],
+  status: { id: 31094501, abbreviation: "Forthcoming" },
+  plannedOpeningDateLong: Date.parse("2027-03-02"),
+  deadlineDatesLong: [Date.parse("2027-05-04"), Date.parse("2027-09-30")],
+};
+
+test("without the search the topics come from the file, and are the same", async () => {
+  const usual = await run(portal({ topics: [[twoStage.row]] }));
+  expect(usual).toMatchObject({ complete: true, topicsFrom: null });
+  const closed = { ...call, identifier: "OLD-1", status: { id: 31094503 } };
+  const tender = { type: 0, identifier: "NEAR/BEG/2023/EA-RP/0169", status: { id: 31094502 } };
+  const past = { ...call, identifier: "PAST-1", deadlineDatesLong: [Date.parse("2026-12-21")] };
+  // Each of these costs only itself.
+  const odd = [
+    // It must not pass for a row of the search.
+    { type: 1, identifier: null, status: { id: 31094502 }, metadata: cascade.rows[0]!.metadata },
+    { ...call, identifier: "../../etc/passwd" },
+    { ...call, identifier: "ODD-1", deadlineDatesLong: [9e15] },
+  ];
+  const file = [closed, tender, past, call, ...odd, null];
+  const fetchFn = portal({ failing: ["topics:1"], file });
+
+  const result = await run(fetchFn);
+
+  expect(result.grants).toEqual(usual.grants);
+  expect(result.grants[0]).toMatchObject({ twoStage: true, deadlines: ["2027-05-04", "2027-09-30"] });
+  expect(result).toMatchObject({
+    complete: true,
+    topicsFrom: "2026-12-21T15:29:53.000Z",
+    unreadable: 3,
+  });
+  expect(result.seenIds).toEqual(["topic-horizon-cl2-2027-02-democracy-09-two-stage"]);
+  expect(fetchFn.mock.calls.filter(([url]) => isDetail(url))).toHaveLength(1);
+  // The other search is not worth waiting for.
+  expect(fetchFn.mock.calls.filter(([url]) => String(url).includes("pageNumber"))).toHaveLength(3);
+});
+
+test("sub-grants that cannot be listed make the topics come from the file too", async () => {
+  const fetchFn = portal({ topics: [[topic.row]], failing: ["cascades:1"], file: [call] });
+  const result = await run(fetchFn);
+  expect(result).toMatchObject({ complete: true, topicsFrom: "2026-12-21T15:29:53.000Z" });
+  expect(result.grants.map((g) => g.identifier)).toEqual([call.identifier]);
+});
+
+test.each<[string, Partial<Portal>]>([
+  [
+    "it is too old (Mon, 14 Dec 2026 15:29:53 GMT)",
+    { file: [call], fileChanged: "Mon, 14 Dec 2026 15:29:53 GMT" },
+  ],
+  ["it is too old (no date)", { file: [call], fileChanged: null }],
+  ["HTTP 500", {}],
+])("a file that cannot be used leaves the answer incomplete: %s", async (reason, changes) => {
+  const result = await run(portal({ failing: ["topics:1"], ...changes }));
+  expect(result).toMatchObject({ complete: false, topicsFrom: null, grants: [] });
+  expect(result.errors).toContainEqual(`file of the portal: ${reason}`);
+});
+
+test("the file is not read when the search answers", async () => {
+  const fetchFn = portal({ topics: [[topic.row]], file: [call] });
+  await run(fetchFn);
+  expect(fetchFn.mock.calls.some(([url]) => String(url).includes("grantsTenders"))).toBe(false);
 });
 
 test("a failed detail is reported", async () => {

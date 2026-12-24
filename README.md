@@ -38,6 +38,9 @@ npm run dev    # http://localhost:3100
 
 - `scripts/fetch-grants.ts` reads the grants and writes them to `public/data/`. If the answer looks
   incomplete, it stops and the old files stay. Single grants that could not be read stay as they were.
+- When the search of the portal is down, the EU calls come from a file of the portal instead (130 MB).
+  It has no sub-grants of EU projects and no calls outside the EU: those stay as they were. The
+  page says from when both are.
 - `scripts/first-grants.tar.gz` has the grants of 23 December 2026, for a build without earlier ones.
   When the portal does not answer: `tar -xzf scripts/first-grants.tar.gz -C public`.
 - `scripts/areas.json` has the areas of every grant. New grants are sorted by AI when the refresh

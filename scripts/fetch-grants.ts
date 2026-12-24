@@ -5,9 +5,10 @@ import path from "node:path";
 import { areasOfNew, AT_ONCE } from "../src/lib/ai/sort";
 import { fetchEitGrants } from "../src/lib/eit/client";
 import type { Area } from "../src/lib/grants/areas";
+import type { GrantList } from "../src/lib/data";
 import type { EitResult, Grant } from "../src/lib/grants/types";
 import { fetchCurrentGrants } from "../src/lib/portal/client";
-import { combine } from "./combine";
+import { combine, searchDown } from "./combine";
 import { writeGrants } from "./write-grants";
 
 const target = path.join(import.meta.dirname, "../public/data");
@@ -42,7 +43,11 @@ async function lastGrants(): Promise<Grant[]> {
   );
   return read.flat();
 }
+const lastList = await readFile(path.join(target, "grants.json"), "utf8")
+  .then((text): GrantList => JSON.parse(text))
+  .catch(() => null);
 const { grants, kept, missedEit } = combine(portal, eit, await lastGrants(), now);
+const down = searchDown(portal, lastList);
 
 const areas: Record<string, Area[]> = JSON.parse(await readFile(areasFile, "utf8"));
 const unsorted = () => grants.filter((grant) => !areas[grant.id]);
@@ -62,7 +67,7 @@ if (key) {
   await writeFile(areasFile, `{\n${lines.join(",\n")}\n}\n`);
 }
 
-await writeGrants(target, grants, areas, { now, missedEit });
+await writeGrants(target, grants, areas, { now, missedEit, searchDown: down });
 console.log(
-  `${grants.length} grants written, ${grants.filter((g) => g.kind === "eit").length} from EIT, ${kept} kept from the last refresh, ${unsorted().length} without areas`,
+  `${grants.length} grants written, ${grants.filter((g) => g.kind === "eit").length} from EIT, ${kept} kept from the last refresh, ${unsorted().length} without areas${down ? `, EU calls from the portal's file of ${down.topicsFrom} because its search did not answer` : ""}`,
 );
