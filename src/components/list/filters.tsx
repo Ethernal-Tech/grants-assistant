@@ -12,7 +12,7 @@ import {
   type AreaGroup,
 } from "@/lib/grants/areas";
 import { kindLabels } from "@/lib/grants/format";
-import { otherProgramme, parseQuery } from "@/lib/grants/params";
+import { otherProgramme } from "@/lib/grants/params";
 import { programmeName } from "@/lib/grants/programmes";
 import { monthName } from "@/lib/grants/timeline";
 import type { GrantQuery } from "@/lib/grants/types";
@@ -33,7 +33,7 @@ export function Filters({
   /** With a deadline in them. */
   months: { name: string; count: number }[];
   /** `typing` changes the address without a step for the back button. */
-  onChange: (query: GrantQuery, typing: boolean) => void;
+  onChange: (filter: string, value: string, typing: boolean) => void;
 }) {
   // A shared link can name a programme that has no current grants; it stays selectable.
   const ids = new Set(live.flatMap(({ programmeId }) => programmeId ?? []));
@@ -61,9 +61,7 @@ export function Filters({
       onChange={(event) => {
         // The search field tells by itself.
         if (!(event.target instanceof HTMLSelectElement)) return;
-        const fields = [...new FormData(event.currentTarget)].map(([name, value]) => [name, `${value}`]);
-        const { text } = query;
-        onChange({ ...parseQuery(new URLSearchParams(fields)), text }, false);
+        onChange(event.target.name, event.target.value, false);
       }}
       className="sentence max-w-[34ch]"
     >
@@ -73,9 +71,7 @@ export function Filters({
         label="Search"
         text={query.text}
         placeholder="anything"
-        onType={(text) =>
-          onChange({ ...query, text: parseQuery(new URLSearchParams({ text })).text }, true)
-        }
+        onType={(text) => onChange("text", text, true)}
         className="blank w-[7em] bg-transparent outline-none placeholder:text-muted focus-visible:border-ink"
       />{" "}
       in{" "}

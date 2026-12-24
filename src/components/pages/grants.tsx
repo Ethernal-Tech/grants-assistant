@@ -17,7 +17,6 @@ import { isLive } from "@/lib/grants/live";
 import { listHref, parseQuery } from "@/lib/grants/params";
 import { refreshedAt } from "@/lib/grants/refresh";
 import { later, monthName, monthOf, monthsFrom, undated } from "@/lib/grants/timeline";
-import type { GrantQuery } from "@/lib/grants/types";
 
 /** A refresh is due every two days, so after three one has failed. */
 const STALE_MS = 72 * 3_600_000;
@@ -79,10 +78,13 @@ export function GrantsPage() {
   const ready = loaded !== null;
 
   /** Only the address changes: nothing is loaded, and the open grant stays open. */
-  const show = (next: GrantQuery, replace = false) => {
+  const change = (filter: string, value: string, replace = false) => {
     // Whoever types at the top stays there.
     if (replace) lastPage.current = 1;
-    const address = `${basePath}${listHref(next, 1, open ?? undefined)}`;
+    // Not `query`: a second change can come before the first is drawn.
+    const next = new URLSearchParams(window.location.search);
+    next.set(filter, value);
+    const address = `${basePath}${listHref(parseQuery(next), 1, next.get("grant") ?? undefined)}`;
     if (replace) window.history.replaceState(null, "", address);
     else window.history.pushState(null, "", address);
   };
@@ -127,9 +129,7 @@ export function GrantsPage() {
           searching={searching}
           text={query.text}
           now={now}
-          onSearch={(text) =>
-            show({ ...query, text: parseQuery(new URLSearchParams({ text })).text }, true)
-          }
+          onSearch={(text) => change("text", text, true)}
           onShow={toList}
         />
       }
@@ -138,7 +138,7 @@ export function GrantsPage() {
         <h2 id="list" className="giant giant-word mt-10 mb-8">
           All grants
         </h2>
-        <Filters query={query} live={live} months={months} onChange={show} />
+        <Filters query={query} live={live} months={months} onChange={change} />
       </section>
       {loaded && <Notice list={loaded} now={now} />}
       {list === null && (

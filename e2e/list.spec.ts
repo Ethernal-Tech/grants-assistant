@@ -35,6 +35,21 @@ test("every filter works at once, and lives in the address", async ({ page }) =>
   await expect(page).toHaveURL(/kind=topic&sort=budget$/);
 });
 
+test("two changes in a row both count, on a slow computer too", async ({ page }) => {
+  await page.goto("./?area=deep-tech");
+  await expect(rows(page)).toHaveCount(2);
+  // The second comes before the first is drawn.
+  await page.evaluate(() => {
+    for (const [name, value] of [["area", ""], ["kind", "topic"]] as const) {
+      const select = document.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  await expect(page).toHaveURL(/\/grants\/\?kind=topic$/);
+  await expect(field(page, "Area")).toHaveValue("");
+});
+
 test("a long list has pages", async ({ page, app }) => {
   const one = app.grants.find(({ id }) => id === "topic-cut-offs")!;
   app.grants.push(...Array.from({ length: 30 }, (_, i) => ({ ...one, id: `topic-more-${i}` })));
