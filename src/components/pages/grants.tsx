@@ -77,14 +77,24 @@ export function GrantsPage() {
   const lastPage = useRef(arrived ? 0 : page);
   const ready = loaded !== null;
 
+  // Filters that are chosen but not drawn yet. Next.js writes the address of what it draws, so for a
+  // moment neither the address nor `params` has them.
+  const undrawn = useRef<string[]>([]);
+  useEffect(() => {
+    // An address that is not among them came from a link or the back button, and wins.
+    const drawn = undrawn.current.lastIndexOf(params.toString());
+    undrawn.current = drawn < 0 ? [] : undrawn.current.slice(drawn + 1);
+  }, [params]);
+
   /** Only the address changes: nothing is loaded, and the open grant stays open. */
   const change = (filter: string, value: string, replace = false) => {
     // Whoever types at the top stays there.
     if (replace) lastPage.current = 1;
-    // Not `query`: a second change can come before the first is drawn.
-    const next = new URLSearchParams(window.location.search);
+    const next = new URLSearchParams(undrawn.current.at(-1) ?? params);
     next.set(filter, value);
-    const address = `${basePath}${listHref(parseQuery(next), 1, next.get("grant") ?? undefined)}`;
+    const href = listHref(parseQuery(next), 1, next.get("grant") ?? undefined);
+    undrawn.current.push(href.split("?")[1] ?? "");
+    const address = `${basePath}${href}`;
     if (replace) window.history.replaceState(null, "", address);
     else window.history.pushState(null, "", address);
   };

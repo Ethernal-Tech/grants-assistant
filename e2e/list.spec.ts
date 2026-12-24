@@ -35,19 +35,39 @@ test("every filter works at once, and lives in the address", async ({ page }) =>
   await expect(page).toHaveURL(/kind=topic&sort=budget$/);
 });
 
-test("two changes in a row both count, on a slow computer too", async ({ page }) => {
-  await page.goto("./?area=deep-tech");
-  await expect(rows(page)).toHaveCount(2);
-  // The second comes before the first is drawn.
-  await page.evaluate(() => {
-    for (const [name, value] of [["area", ""], ["kind", "topic"]] as const) {
-      const select = document.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
-      select.value = value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-  await expect(page).toHaveURL(/\/grants\/\?kind=topic$/);
-  await expect(field(page, "Area")).toHaveValue("");
+test("quick changes all count, on a slow computer too", async ({ page }) => {
+  const slow = await page.context().newCDPSession(page);
+  // How long drawing takes differs, so one of these comes in the middle of it.
+  for (const wait of [30, 80, 160]) {
+    await page.goto("./?area=deep-tech");
+    await expect(rows(page)).toHaveCount(2);
+    await slow.send("Emulation.setCPUThrottlingRate", { rate: 10 });
+    await page.evaluate(async (wait) => {
+      const change = (name: string, value: string) => {
+        const select = document.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      // Next.js writes the address of what it has drawn, even when a newer one stands there.
+      const drawn = new Promise<void>((resolve) => {
+        const write = window.history.replaceState;
+        window.history.replaceState = function (...state) {
+          window.history.replaceState = write;
+          write.apply(this, state);
+          resolve();
+        };
+      });
+      change("area", "");
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      change("kind", "topic");
+      await drawn;
+      change("sort", "budget");
+    }, wait);
+    await expect(page).toHaveURL(/\/grants\/\?kind=topic&sort=budget$/);
+    await expect(field(page, "Area")).toHaveValue("");
+    await expect(field(page, "Sort by")).toHaveValue("budget");
+    await slow.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  }
 });
 
 test("a long list has pages", async ({ page, app }) => {
