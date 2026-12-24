@@ -1,0 +1,73 @@
+{
+  "row": {
+    "reference": "52867543TOPICSen",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-EIC-2027-ACCELERATOR-01",
+    "metadata": {
+      "type": [
+        "1"
+      ],
+      "identifier": [
+        "HORIZON-EIC-2027-ACCELERATOR-01"
+      ],
+      "callccm2Id": [
+        "52867551"
+      ],
+      "callIdentifier": [
+        "HORIZON-EIC-2027-ACCELERATOR-01"
+      ],
+      "title": [
+        "Short proposal"
+      ],
+      "callTitle": [
+        "Short proposal"
+      ],
+      "frameworkProgramme": [
+        "43108390"
+      ],
+      "typesOfAction": [
+        "HORIZON EIC Accelerator"
+      ],
+      "keywords": [
+        "HORIZON-EIC-2027-ACCELERATOR-01",
+        "HORIZON-EIC-2027-ACCELERATOR-01"
+      ],
+      "status": [
+        "31094502"
+      ],
+      "startDate": [
+        "2026-11-10T00:00:00.000+0000"
+      ],
+      "deadlineDate": [
+        "2027-12-16T00:00:00.000+0000"
+      ],
+      "deadlineModel": [],
+      "esDA_IngestDate": [
+        "2026-11-10T16:11:30.424+0100"
+      ],
+      "url": [
+        "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-EIC-2027-ACCELERATOR-01"
+      ]
+    }
+  },
+  "detail": {
+    "TopicDetails": {
+      "conditions": "<div class=\"eui-u-mt-l>\"><h4>General conditions</h4><div><h4>1. Admissibility conditions: Proposal page limit and layout</h4><div class=\"eui-u-mt-s\"><p>To be an eligible applicant to EIC Accelerator, you must apply as one of the following eligible entities:</p><ul><li data-list=\"bullet\">",
+      "budgetOverviewJSONItem": {
+        "budgetTopicActionMap": {
+          "116241": [
+            {
+              "action": "HORIZON-EIC-2027-ACCELERATOR-01 - HORIZON-EIC-ACC HORIZON EIC Accelerator",
+              "deadlineModel": "continuous",
+              "budgetYearMap": {
+                "2027": "0"
+              },
+              "expectedGrants": 0,
+              "minContribution": 0,
+              "maxContribution": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

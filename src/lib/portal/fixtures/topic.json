@@ -1,0 +1,78 @@
+{
+  "row": {
+    "reference": "52664793TOPICSen",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MISS-2026-07-CROSS-04",
+    "metadata": {
+      "type": [
+        "1"
+      ],
+      "identifier": [
+        "HORIZON-MISS-2026-07-CROSS-04"
+      ],
+      "callccm2Id": [
+        "52664831"
+      ],
+      "callIdentifier": [
+        "HORIZON-MISS-2026-07"
+      ],
+      "title": [
+        "Demonstrating place-based experimentation and innovation spaces as enabling environments for scaling EU Missions"
+      ],
+      "callTitle": [
+        "Cross-cutting activities"
+      ],
+      "frameworkProgramme": [
+        "43108390"
+      ],
+      "typesOfAction": [
+        "HORIZON Innovation Actions"
+      ],
+      "keywords": [
+        "HORIZON-MISS-2026-07-CROSS-04",
+        "HORIZON-MISS-2026-07",
+        "Biological sciences",
+        "Chemical sciences"
+      ],
+      "status": [
+        "31094502"
+      ],
+      "startDate": [
+        "2026-10-06T00:00:00.000+0000"
+      ],
+      "deadlineDate": [
+        "2027-01-13T00:00:00.000+0000"
+      ],
+      "deadlineModel": [
+        "single-stage"
+      ],
+      "esDA_IngestDate": [
+        "2026-10-06T12:51:15.814+0200"
+      ],
+      "url": [
+        "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MISS-2026-07-CROSS-04"
+      ]
+    }
+  },
+  "detail": {
+    "TopicDetails": {
+      "description": "<p class=\"topicdescriptionkind\">Expected Outcome:</p><p>Project results are expected to contribute to all of the following expected outcomes:</p><ol style=\"padding-left:33.33px;\" level=\"0\"> <li>The territorial anchoring of the EU Mission(s) is strengthened through multi-layered governance</li><li>",
+      "conditions": "<div class=\"eui-u-mt-l>\"><h4>General conditions</h4><div><h4>1. Admissibility conditions: Proposal page limit and layout</h4><div class=\"eui-u-mt-s\"><p><strong><em>﻿</em></strong>",
+      "budgetOverviewJSONItem": {
+        "budgetTopicActionMap": {
+          "115917": [
+            {
+              "action": "HORIZON-MISS-2026-07-CROSS-04 - HORIZON-IA HORIZON Innovation Actions",
+              "deadlineModel": "single-stage",
+              "budgetYearMap": {
+                "2026": "3620000"
+              },
+              "expectedGrants": 3,
+              "minContribution": 1000000,
+              "maxContribution": 1500000
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+# Made by "npm run data"
+public/data
+public/data.new
+node_modules
+test-results
+playwright-report
+# Keys and settings of one person
+.env
+.env.*
+!.env.example
+.vscode
+.claude
+.DS_Store
