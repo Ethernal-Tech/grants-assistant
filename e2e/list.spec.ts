@@ -123,6 +123,7 @@ test("what was found stays clear of the search field on a low screen", async ({ 
 test("the top of the page and the list always say the same", async ({ page }) => {
   await page.goto("./");
   await field(page, "Closes").selectOption({ index: 1 });
+  await expect(total(page)).toHaveText(/ closing /);
   const { count } = (/^(?<count>\d+) grants?/.exec((await total(page).textContent())!) as RegExpExecArray).groups!;
   const opening = page.getByRole("region", { name: "All grants as a coin" });
   await expect(opening.getByRole("status")).toHaveText(new RegExp(`^${count} grants? found$`));
