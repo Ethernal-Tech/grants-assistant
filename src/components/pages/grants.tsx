@@ -23,12 +23,17 @@ const STALE_MS = 72 * 3_600_000;
 
 function Notice({ list, now }: { list: GrantList; now: Date }) {
   const isStale = now.getTime() - Date.parse(list.refreshedAt) > STALE_MS;
-  if (!isStale && !list.missedEit) return null;
+  const missed = [
+    list.searchDown &&
+      `The search of the EU portal did not answer at the last refresh. The list of EU calls is from ${refreshedAt(new Date(list.searchDown.topicsFrom))}. Sub-grants of EU projects and calls outside the EU are from ${refreshedAt(new Date(list.searchDown.othersFrom))}, and new ones are missing.`,
+    list.missedEit && "The last refresh could not read the EIT website, so EIT calls may be missing.",
+  ].filter(Boolean);
+  if (!isStale && missed.length === 0) return null;
   return (
     <p className={`mt-6 ${notice}`}>
       {isStale
         ? "Grant data may be out of date. Check dates and amounts on the official page of each grant."
-        : "The last refresh could not read the EIT website, so EIT calls may be missing. Everything else is up to date."}
+        : missed.join(" ")}
     </p>
   );
 }

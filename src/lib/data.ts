@@ -17,6 +17,13 @@ export interface GrantList {
   refreshedAt: string;
   /** The website of EIT could not be read, so calls of it can be missing. */
   missedEit: boolean;
+  /** The search of the portal did not answer. When the grants that it lists are from instead. */
+  searchDown?: {
+    /** EU calls, from a file of the portal */
+    topicsFrom: string;
+    /** Sub-grants and calls outside the EU, from the last refresh that could search */
+    othersFrom: string;
+  };
   grants: GrantSummary[];
 }
 

@@ -35,7 +35,7 @@ export async function writeGrants(
   target: string,
   grants: Grant[],
   areas: Record<string, Area[]>,
-  { now, missedEit }: { now: Date; missedEit: boolean },
+  { now, missedEit, searchDown }: { now: Date } & Pick<GrantList, "missedEit" | "searchDown">,
 ): Promise<void> {
   const fresh = `${target}.new`;
   await rm(fresh, { recursive: true, force: true });
@@ -48,6 +48,7 @@ export async function writeGrants(
   const list: GrantList = {
     refreshedAt: now.toISOString(),
     missedEit,
+    searchDown,
     grants: grants.map((grant) => summaryOf(grant, areas[grant.id] ?? null)),
   };
   await writeFile(path.join(fresh, "grants.json"), JSON.stringify(list));

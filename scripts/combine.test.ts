@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { EitResult, Grant, GrantKind, PortalResult } from "../src/lib/grants/types";
 import { baseGrant } from "../src/lib/testing";
-import { combine } from "./combine";
+import { combine, searchDown } from "./combine";
 
 const now = new Date("2026-12-23T12:00:00Z");
 const many = (kind: GrantKind, count: number, changes: Partial<Grant> = {}): Grant[] =>
@@ -21,6 +21,7 @@ const portal = (grants = all, changes: Partial<PortalResult> = {}): PortalResult
   grants,
   seenIds: grants.map(({ id }) => id),
   complete: true,
+  topicsFrom: null,
   unreadable: 0,
   failedDetails: 0,
   errors: [],
@@ -46,6 +47,37 @@ test("a grant whose details failed stays as it was, and a withdrawn one leaves",
   expect(result.grants).toHaveLength(last.length - 1);
   // An unreadable row could be the missing one.
   expect(idsOf(combine(portal(read, { unreadable: 1 }), eit(), last, now)).has("topic-0")).toBe(true);
+});
+
+test("without the search only topics change, and the other kinds stay", () => {
+  const topicsFrom = "2026-12-22T15:29:53.000Z";
+  const topics = many("topic", 251, { title: "read again" }).slice(1);
+  const outside = many("external", 12);
+  const closed = many("cascade", 1, { id: "cascade-old", deadlines: ["2026-12-22"] });
+  const result = combine(portal(topics, { topicsFrom }), eit(), [...last, ...outside, ...closed], now);
+  const count = (kind: GrantKind) => result.grants.filter((grant) => grant.kind === kind).length;
+  expect([count("topic"), count("cascade"), count("external")]).toEqual([251, 40, 12]);
+  expect(result.grants.filter(({ title }) => title === "read again")).toHaveLength(250);
+  // It can be newer than the file, so it is not taken for withdrawn.
+  expect(idsOf(result).has("topic-0")).toBe(true);
+  expect(idsOf(result).has("cascade-old")).toBe(false);
+  const few = portal(topics.slice(0, 210), { topicsFrom });
+  expect(() => combine(few, eit(), many("topic", 500), now)).toThrow("210 grants are listed, 500 were live");
+});
+
+test("while the search is down, the date of the other kinds stays", () => {
+  const first = { refreshedAt: "2026-12-21T04:00:00.000Z" };
+  const file = "2026-12-22T15:29:53.000Z";
+  const down = searchDown(portal(all, { topicsFrom: file }), first);
+  expect(down).toEqual({ topicsFrom: file, othersFrom: first.refreshedAt });
+  const newer = "2026-12-24T15:29:53.000Z";
+  const second = { refreshedAt: "2026-12-23T04:00:00.000Z", searchDown: down };
+  expect(searchDown(portal(all, { topicsFrom: newer }), second)).toEqual({
+    topicsFrom: newer,
+    othersFrom: first.refreshedAt,
+  });
+  expect(searchDown(portal(), second)).toBeUndefined();
+  expect(() => searchDown(portal(all, { topicsFrom: file }), null)).toThrow("no earlier grants");
 });
 
 test("what has closed since is not kept", () => {

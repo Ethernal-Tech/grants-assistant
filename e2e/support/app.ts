@@ -1,5 +1,6 @@
 import { expect, test as plain, type Locator, type Page } from "@playwright/test";
 import { searchWords, summaryOf } from "../../scripts/write-grants";
+import type { GrantList } from "../../src/lib/data";
 import type { Area } from "../../src/lib/grants/areas";
 import { sampleGrants } from "../../src/lib/grants/samples";
 import type { Grant } from "../../src/lib/grants/types";
@@ -22,7 +23,7 @@ type Reply = object | { status: number; error: object };
 export interface App {
   /** Changes the sample grants, before the page is opened. */
   grants: Grant[];
-  list: { refreshedAt: string; missedEit: boolean };
+  list: Omit<GrantList, "grants">;
   /** The answers of the AI, in order. */
   replies: Reply[];
   asked: Asked[];

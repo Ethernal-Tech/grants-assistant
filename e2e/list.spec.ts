@@ -35,10 +35,10 @@ test("every filter works at once, and lives in the address", async ({ page }) =>
   await expect(page).toHaveURL(/kind=topic&sort=budget$/);
 });
 
-test("quick changes all count, on a slow computer too", async ({ page }) => {
-  const slow = await page.context().newCDPSession(page);
-  // How long drawing takes differs, so one of these comes in the middle of it.
-  for (const wait of [30, 80, 160]) {
+// How long drawing takes differs, so one of these comes in the middle of it.
+for (const wait of [30, 80, 160]) {
+  test(`quick changes all count, on a slow computer too, ${wait} ms apart`, async ({ page }) => {
+    const slow = await page.context().newCDPSession(page);
     await page.goto("./?area=deep-tech");
     await expect(rows(page)).toHaveCount(2);
     await slow.send("Emulation.setCPUThrottlingRate", { rate: 10 });
@@ -66,9 +66,8 @@ test("quick changes all count, on a slow computer too", async ({ page }) => {
     await expect(page).toHaveURL(/\/grants\/\?kind=topic&sort=budget$/);
     await expect(field(page, "Area")).toHaveValue("");
     await expect(field(page, "Sort by")).toHaveValue("budget");
-    await slow.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  }
-});
+  });
+}
 
 test("a long list has pages", async ({ page, app }) => {
   const one = app.grants.find(({ id }) => id === "topic-cut-offs")!;
@@ -104,11 +103,11 @@ test("the opening search breaks the coin, names what it found, and leads to the 
   await expect(page.getByRole("heading", { name: "All grants" })).toBeInViewport();
 });
 
-test("what was found stays clear of the search field on a low screen", async ({ page, app }) => {
-  const one = app.grants.find(({ id }) => id === "topic-cut-offs")!;
-  const title = "A cut-off with a long title that needs more than one line beside the coin on every screen";
-  app.grants.push(...Array.from({ length: 6 }, (_, i) => ({ ...one, id: `topic-long-${i}`, title })));
-  for (const [width, height] of [[1280, 640], [1280, 720], [1440, 860], [1440, 900], [360, 640], [390, 844]] as const) {
+for (const [width, height] of [[1280, 640], [1280, 720], [1440, 860], [1440, 900], [360, 640], [390, 844]] as const) {
+  test(`what was found stays clear of the search field at ${width}x${height}`, async ({ page, app }) => {
+    const one = app.grants.find(({ id }) => id === "topic-cut-offs")!;
+    const title = "A cut-off with a long title that needs more than one line beside the coin on every screen";
+    app.grants.push(...Array.from({ length: 6 }, (_, i) => ({ ...one, id: `topic-long-${i}`, title })));
     await page.setViewportSize({ width, height });
     await page.goto("./");
     await field(page, "Type a topic and watch the coin break").fill("cut-off");
@@ -116,9 +115,9 @@ test("what was found stays clear of the search field on a low screen", async ({ 
     await expect(names).toBeVisible();
     const list = (await names.boundingBox())!;
     const label = (await page.getByText("Type a topic and watch the coin break").boundingBox())!;
-    expect(list.y + list.height, `${width}x${height}`).toBeLessThanOrEqual(label.y);
-  }
-});
+    expect(list.y + list.height).toBeLessThanOrEqual(label.y);
+  });
+}
 
 test("the top of the page and the list always say the same", async ({ page }) => {
   await page.goto("./");
@@ -244,6 +243,15 @@ test("old data and a missing source are announced", async ({ page, app }) => {
   app.list.missedEit = true;
   await page.goto("./");
   await expect(page.getByText(/could not read the EIT website/)).toBeVisible();
+  app.list.searchDown = {
+    topicsFrom: "2026-12-26T12:00:00Z",
+    othersFrom: "2026-12-23T12:00:00Z",
+  };
+  await page.reload();
+  const missed = page.getByText("The search of the EU portal did not answer");
+  await expect(missed).toContainText("EU calls is from 26 December 2026");
+  await expect(missed).toContainText("outside the EU are from 23 December 2026");
+  await expect(missed).toContainText("could not read the EIT website");
   app.list.refreshedAt = new Date(Date.now() - 73 * 3_600_000).toISOString();
   await page.reload();
   await expect(page.getByText(/may be out of date/)).toBeVisible();
