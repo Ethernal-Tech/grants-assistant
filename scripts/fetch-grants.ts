@@ -18,8 +18,11 @@ const areasFile = path.join(import.meta.dirname, "areas.json");
 const MOST_QUESTIONS = 3;
 
 const now = new Date();
+const lastList = await readFile(path.join(target, "grants.json"), "utf8")
+  .then((text): GrantList => JSON.parse(text))
+  .catch(() => null);
 const [portal, eit] = await Promise.all([
-  fetchCurrentGrants(),
+  fetchCurrentGrants(fetch, lastList && new Date(lastList.searchDown?.topicsFrom ?? lastList.refreshedAt)),
   // The website of EIT must not stop the portal, which has nearly all grants.
   fetchEitGrants().catch((error: unknown): EitResult => {
     console.warn(`EIT could not be read: ${String(error)}`);
@@ -43,9 +46,6 @@ async function lastGrants(): Promise<Grant[]> {
   );
   return read.flat();
 }
-const lastList = await readFile(path.join(target, "grants.json"), "utf8")
-  .then((text): GrantList => JSON.parse(text))
-  .catch(() => null);
 const { grants, kept, missedEit } = combine(portal, eit, await lastGrants(), now);
 const down = searchDown(portal, lastList);
 

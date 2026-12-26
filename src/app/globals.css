@@ -259,6 +259,100 @@
   outline-offset: 4px;
 }
 
+/* The list of choices never takes the colours of the words, which change under the mouse. */
+.blank :is(option, optgroup) {
+  background: var(--page);
+  color: var(--ink);
+}
+.blank option:disabled {
+  color: var(--muted);
+}
+/* Newer browsers let the page draw the list. The others show their own, in the colours above. */
+@supports (appearance: base-select) {
+  @media (forced-colors: none) {
+    .blank > select,
+    .blank > select::picker(select) {
+      appearance: base-select;
+    }
+    .blank > select::picker(select) {
+      /* Under the words where it fits, else above them, else as low as the window asks. */
+      position-area: block-end span-inline-end;
+      position-try: --under, flip-block, --above, --low-under, --low-above;
+      width: max-content;
+      max-width: min(30rem, 100vw - 1rem);
+      height: auto;
+      max-height: 24rem;
+      border: 2px solid var(--link);
+      background: var(--page);
+      padding: 0.25rem 0;
+      color: var(--ink);
+      font-size: 1.125rem;
+      font-variation-settings: normal;
+      font-weight: 400;
+      line-height: 1.3;
+      overflow-wrap: break-word;
+      overscroll-behavior: contain;
+      scrollbar-color: var(--link) transparent;
+      scrollbar-width: thin;
+    }
+    .blank option {
+      min-height: 2.75rem;
+      padding: 0.5rem 1.25rem 0.5rem 0.75rem;
+      cursor: pointer;
+      white-space: normal;
+    }
+    .blank option::checkmark {
+      color: var(--link);
+    }
+    .blank option:checked {
+      color: var(--link);
+    }
+    .blank option:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: -2px;
+    }
+    .blank option:hover {
+      background: var(--link);
+      color: var(--page);
+    }
+    .blank option:hover::checkmark {
+      color: var(--page);
+    }
+    /* The words already ask it. */
+    .blank option:disabled {
+      display: none;
+    }
+    .blank optgroup {
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--line);
+      padding-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .blank optgroup option {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+/* The whole width of the window, for a list that is too wide beside the start of the words. */
+@position-try --under {
+  position-area: block-end span-all;
+}
+@position-try --above {
+  position-area: block-start span-all;
+}
+@position-try --low-under {
+  position-area: block-end span-all;
+  min-height: 8rem;
+  max-height: 100%;
+}
+@position-try --low-above {
+  position-area: block-start span-all;
+  min-height: 8rem;
+  max-height: 100%;
+}
+
 /* With the visitor's own colours, the browser's own field says best that one can choose. */
 @media (forced-colors: active) {
   .blank > span {

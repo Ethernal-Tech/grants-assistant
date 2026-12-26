@@ -28,7 +28,11 @@ function reason(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise<PortalResult> {
+/** `topicsAt` is when the saved topics are from. A file of the portal that is older is not read. */
+export async function fetchCurrentGrants(
+  fetchFn: typeof fetch = fetch,
+  topicsAt: Date | null = null,
+): Promise<PortalResult> {
   const stopAt = Date.now() + TOTAL_MS;
   const errors: string[] = [];
 
@@ -82,6 +86,7 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
     let total: number | undefined;
     // A row withdrawn between two pages shifts the later ones, so one is never fetched.
     let shifted = false;
+    let answered = true;
     for (let page = 1; ; page++) {
       try {
         const data = searchPageSchema.parse(
@@ -98,6 +103,7 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       } catch (error) {
         errors.push(`${query.name} search, page ${page}: ${reason(error)}`);
         // One missing page makes the whole answer unusable.
+        answered = false;
         break;
       }
     }
@@ -106,7 +112,7 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       errors.push(`${query.name} search: ${distinct.size} of ${total} rows arrived`);
     }
     if (shifted) errors.push(`${query.name} search: the total changed between pages`);
-    return { rows, complete: arrived && !shifted };
+    return { rows, answered, complete: arrived && !shifted };
   }
 
   /** The topics that are open or coming, as rows of the search. */
@@ -120,6 +126,9 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
       if (!(changed > Date.now() - FILE_DAYS * 86_400_000)) {
         throw new Error(`it is too old (${header ?? "no date"})`);
       }
+      if (topicsAt && changed < topicsAt.getTime()) {
+        throw new Error(`it is older than the saved calls (${header})`);
+      }
       const rows = rowsOfFile(await getJson(FILE, { ms: FILE_MS }));
       return { rows, changed: new Date(changed).toISOString() };
     } catch (error) {
@@ -130,14 +139,17 @@ export async function fetchCurrentGrants(fetchFn: typeof fetch = fetch): Promise
 
   let rows: unknown[] = [];
   let complete = true;
+  let answered = true;
   for (const query of QUERIES) {
     const result = await search(query);
     rows.push(...result.rows);
-    complete = result.complete;
-    // One missing list makes the whole answer unusable.
-    if (!complete) break;
+    complete &&= result.complete;
+    answered = result.answered;
+    // The other search is not worth waiting for.
+    if (!answered) break;
   }
-  const fromFile = complete ? null : await topicsOfFile();
+  // An answer that is only incomplete is worth another try later, and the file is not.
+  const fromFile = answered ? null : await topicsOfFile();
   if (fromFile) {
     rows = fromFile.rows;
     complete = true;

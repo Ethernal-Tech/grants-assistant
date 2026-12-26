@@ -62,8 +62,8 @@ function portal({
   });
 }
 
-async function run(fetchFn: typeof fetch) {
-  const result = fetchCurrentGrants(fetchFn);
+async function run(fetchFn: typeof fetch, topicsAt?: Date) {
+  const result = fetchCurrentGrants(fetchFn, topicsAt);
   await vi.runAllTimersAsync();
   return result;
 }
@@ -168,10 +168,26 @@ test.each<[string, Partial<Portal>]>([
   expect(result.errors).toContainEqual(`file of the portal: ${reason}`);
 });
 
-test("the file is not read when the search answers", async () => {
-  const fetchFn = portal({ topics: [[topic.row]], file: [call] });
-  await run(fetchFn);
+test.each<[string, Partial<Portal>, boolean]>([
+  ["completely", {}, true],
+  ["with a row too few", { totalTopics: 2 }, false],
+])("the file is not read when the search answers %s", async (_, changes, complete) => {
+  const fetchFn = portal({ topics: [[topic.row], []], file: [call], ...changes });
+  expect(await run(fetchFn)).toMatchObject({ complete, topicsFrom: null });
   expect(fetchFn.mock.calls.some(([url]) => String(url).includes("grantsTenders"))).toBe(false);
+});
+
+test("a file that is older than the saved calls is not read", async () => {
+  const changed = new Date("2026-12-21T15:29:53Z");
+  const search = { failing: ["topics:1"], file: [call] };
+  expect(await run(portal(search), changed)).toMatchObject({ complete: true });
+
+  const fetchFn = portal(search);
+  const result = await run(fetchFn, new Date(changed.getTime() + 1000));
+  expect(result).toMatchObject({ complete: false, topicsFrom: null, grants: [] });
+  expect(result.errors).toContainEqual(expect.stringContaining("older than the saved calls"));
+  const read = fetchFn.mock.calls.filter(([url]) => String(url).includes("grantsTenders"));
+  expect(read.every(([, init]) => init?.method === "HEAD")).toBe(true);
 });
 
 test("a failed detail is reported", async () => {
