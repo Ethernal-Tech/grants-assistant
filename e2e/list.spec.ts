@@ -255,6 +255,7 @@ test("old data and a missing source are announced", async ({ page, app }) => {
   app.list.refreshedAt = new Date(Date.now() - 73 * 3_600_000).toISOString();
   await page.reload();
   await expect(page.getByText(/may be out of date/)).toBeVisible();
+  await expect(missed).toContainText("EU calls is from 26 December 2026");
 });
 
 test("a grant or a page that is not there is told", async ({ page }) => {
