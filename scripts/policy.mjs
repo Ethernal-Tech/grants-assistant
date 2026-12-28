@@ -5,6 +5,8 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const out = path.join(import.meta.dirname, "../out");
+// Where the visits are counted, if they are.
+const counter = process.env.NEXT_PUBLIC_COUNTER ? ` ${process.env.NEXT_PUBLIC_COUNTER}` : "";
 const files = (await readdir(out, { recursive: true })).filter((file) => file.endsWith(".html"));
 
 for (const name of files) {
@@ -17,7 +19,7 @@ for (const name of files) {
     "default-src 'self'",
     `script-src 'self' ${[...new Set(inline)].join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "connect-src 'self' https://generativelanguage.googleapis.com",
+    `connect-src 'self' https://generativelanguage.googleapis.com${counter}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

@@ -126,7 +126,7 @@ test("ideas go to a file and back, and can be deleted", async ({ page, app }) =>
   await expect(page.getByRole("list", { name: "Your ideas" }).getByRole("listitem")).toHaveCount(1);
 });
 
-test("the page may only talk to Google and to its own address", async ({ page, app }) => {
+test("the page may only talk to Google, the counter and its own address", async ({ page, app }) => {
   await page.goto("./?area=all");
   await expect(rows(page).first()).toBeVisible();
   const refused = await page.evaluate(async () => {
@@ -142,7 +142,7 @@ test("the page may only talk to Google and to its own address", async ({ page, a
   expect(rules).toEqual([
     "default-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "connect-src 'self' https://generativelanguage.googleapis.com",
+    "connect-src 'self' https://generativelanguage.googleapis.com https://counter.example/count",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

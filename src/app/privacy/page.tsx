@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/shell";
+import { isCounted } from "@/lib/count";
 import { isSharedAddress } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -30,8 +31,9 @@ export default function PrivacyPage() {
         <h1 className="giant giant-word">Privacy</h1>
         <p className="mt-8 text-xl">
           Grants Assistant is made by <Out href="https://ethernal.tech">Ethernal</Out>. It is only
-          files: there is no server of ours behind it, no account, no cookies and no statistics about
-          visitors. We never see your key, your ideas or the answers.
+          files: there is no server of ours behind it, no account and no cookies.{" "}
+          {isCounted ? "We count visits, but do not know who you are." : "There are no statistics about visitors."}{" "}
+          We never see your key, your ideas or the answers.
         </p>
 
         <Part title="What stays in your browser">
@@ -85,6 +87,30 @@ export default function PrivacyPage() {
             </Out>
           </p>
         </Part>
+
+        {isCounted && (
+          <Part title="How we count visits">
+            <p>
+              We want to know whether this site is of use. So your browser tells the counter
+              GoatCounter which page of this site you opened, from which other site you came, and that
+              you asked the AI something. It does not tell what you asked, what you searched for or which
+              grants you opened.
+            </p>
+            <p>
+              Like every website, GoatCounter also gets your internet address and the name and version of
+              your browser and system. From these it works out your country, and it remembers them for up
+              to 8 hours so as not to count you twice. It keeps only totals, not your address. We see
+              these totals.
+            </p>
+            <p>
+              You are not counted when your browser sends the signal Global Privacy Control, or when it
+              blocks GoatCounter. The site works the same.
+            </p>
+            <p>
+              <Out href="https://www.goatcounter.com/help/privacy">GoatCounter&apos;s privacy policy</Out>
+            </p>
+          </Part>
+        )}
 
         <Part title="What the answers are worth">
           <p>

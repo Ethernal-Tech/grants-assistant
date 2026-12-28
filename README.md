@@ -32,7 +32,7 @@ npm run dev    # http://localhost:3100
 | `npm test` | Tests of the logic. They never use the network. |
 | `npm run e2e` | Tests in a real browser, with made-up grants and answers. First: `npx playwright install chromium`. |
 | `npm run typecheck`, `npm run lint` | Checks of the code. |
-| `npm run build` | Writes the site to `out/`. Set `NEXT_PUBLIC_SITE_URL` to its address, and `NEXT_PUBLIC_BASE_PATH=/name` when it is not at the root of that. |
+| `npm run build` | Writes the site to `out/`. Set `NEXT_PUBLIC_SITE_URL` to its address, and `NEXT_PUBLIC_BASE_PATH=/name` when it is not at the root of that. Visits are counted only with `NEXT_PUBLIC_COUNTER`, such as `https://name.goatcounter.com/count`. |
 
 ## How it is put together
 
@@ -46,6 +46,8 @@ npm run dev    # http://localhost:3100
 - `scripts/areas.json` has the areas of every grant. New grants are sorted by AI when the refresh
   has a key (`GEMINI_API_KEY`). Without one they are listed under "Other".
 - `src/lib/ai/` has the questions to Gemini and the checks of its answers.
+- `src/lib/count.ts` counts visits at [GoatCounter](https://www.goatcounter.com), without its script and
+  without anything that was typed, searched or opened. Copies of this repository do not count.
 - `.github/workflows/site.yml` checks, refreshes and publishes the site.
 
 ## Your key
@@ -55,7 +57,7 @@ same owner share the browser's storage. Do not publish it from a repository name
 `<owner>.github.io` with a domain of its own: the other sites of that owner then share the domain. On
 an address of its own the page can remember it, if you
 ask for that. The page sends the key to Google and nowhere else. Its security policy refuses requests to
-other addresses and scripts that are not part of the site.
+other addresses, except the counter of visits, and scripts that are not part of the site.
 
 ## Sources
 

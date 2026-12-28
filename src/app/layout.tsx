@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geologica } from "next/font/google";
 import type { ReactNode } from "react";
+import { Counter } from "@/components/counter";
 import { basePath, siteUrl } from "@/lib/data";
 import "./globals.css";
 
@@ -38,7 +39,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={geologica.variable}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <Counter />
+        {children}
+      </body>
     </html>
   );
 }
