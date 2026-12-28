@@ -1,4 +1,5 @@
 import { expect, test as plain, type Locator, type Page } from "@playwright/test";
+import { counter } from "../../playwright.config";
 import { searchWords, summaryOf } from "../../scripts/write-grants";
 import type { GrantList } from "../../src/lib/data";
 import type { Area } from "../../src/lib/grants/areas";
@@ -27,6 +28,8 @@ export interface App {
   /** The answers of the AI, in order. */
   replies: Reply[];
   asked: Asked[];
+  /** What the counter of visits was told. */
+  counted: Record<string, string>[];
   /** Errors of the page. A test that wants one takes it out. */
   problems: string[];
   /** Holds back the answers of the AI until it is called. */
@@ -42,6 +45,7 @@ export const test = plain.extend<{ app: App }>({
         list: { refreshedAt: new Date().toISOString(), missedEit: false },
         replies: [],
         asked: [],
+        counted: [],
         problems: [],
         hold: () => {
           let open = () => {};
@@ -64,6 +68,15 @@ export const test = plain.extend<{ app: App }>({
           return route.abort();
         },
       );
+      await page.route(`${counter}?*`, (route) => {
+        const request = route.request();
+        const { rnd, ...values } = Object.fromEntries(new URL(request.url()).searchParams);
+        expect(rnd).toMatch(/^[a-z0-9]+$/);
+        expect(request.postData()).toBeNull();
+        expect(request.headers()).not.toHaveProperty("referer");
+        app.counted.push(values);
+        return route.fulfill({ body: "" });
+      });
       await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
         const request = route.request();
         const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };

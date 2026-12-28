@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3200;
 export const base = "/grants";
+export const counter = "https://counter.example/count";
 
 export default defineConfig({
   testDir: "e2e",
@@ -17,7 +18,7 @@ export default defineConfig({
     // The exported files under a path, as on github.io.
     command: `npm run build && node e2e/support/serve.mjs ${port} ${base}`,
     url: `http://localhost:${port}${base}/`,
-    env: { NEXT_PUBLIC_BASE_PATH: base },
+    env: { NEXT_PUBLIC_BASE_PATH: base, NEXT_PUBLIC_COUNTER: counter },
     reuseExistingServer: false,
     timeout: 180_000,
   },

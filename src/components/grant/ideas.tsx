@@ -76,6 +76,7 @@ export function Ideas({
       <div className="space-y-6">
         {canAsk && (
           <AiForm
+            question="ideas"
             name={name}
             label={written ? "Suggest new ideas" : "Suggest venture ideas"}
             waitingText="Reading the grant… this can take up to a minute"

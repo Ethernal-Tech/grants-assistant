@@ -103,6 +103,7 @@ export function Summary({ grant, version, hasKey }: { grant: Grant; version: str
       <div className="space-y-6">
         {canAsk && (
           <AiForm
+            question="summary"
             name={name}
             label={written ? "Write a new summary" : "Summarise in plain language"}
             waitingText="Reading the grant… this can take up to a minute"

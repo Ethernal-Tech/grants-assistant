@@ -267,6 +267,7 @@ export function MatchPage() {
             <AiForm
               // Another idea to start from fills the fields anew.
               key={origin}
+              question="match"
               name="match"
               label="Find grants"
               waitingText="Reading the grants… this can take a few minutes. Keep this page open."

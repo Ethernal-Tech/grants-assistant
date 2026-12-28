@@ -72,6 +72,7 @@ function CheckOf({ grant, idea, hasKey, tooLate }: Props & { idea: Idea }) {
     <div className="space-y-6">
       {hasKey && !tooLate && (!written || written.outdated) && (
         <AiForm
+          question="check"
           name={name}
           label={written ? "Check again" : "Check every condition"}
           waitingText="Reading the conditions… this can take up to a minute"
